@@ -12,7 +12,7 @@ export async function insertBucketTopic(
   { id, slug, name }: { id: string; slug: string; name: string },
 ) {
   await db.insert(topics).values({ id, slug, name, kind: 'bucket' });
-};
+}
 
 export async function insertCuratedTopic(
   db: AppDb,

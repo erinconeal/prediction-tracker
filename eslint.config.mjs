@@ -24,6 +24,9 @@ const eslintConfig = defineConfig([
     },
     rules: {
       'eqeqeq': ['error', 'always'],
+      // Stylistic disables core `no-extra-semi` and does not enable its own.
+      // `function f() {};` is an empty statement, so `semi` never removes it.
+      '@stylistic/no-extra-semi': 'error',
       'simple-import-sort/imports': ['error', {
         groups: [
           // Side-effect imports (`import 'server-only'`, test mocks).

@@ -11,4 +11,4 @@ export function toTopic(row: TopicRow, parentTopicIds: string[]): Topic {
     kind: row.kind,
     parentTopicIds,
   };
-};
+}

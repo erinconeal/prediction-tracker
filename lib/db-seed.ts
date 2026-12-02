@@ -270,7 +270,7 @@ async function seedPredictions(db = getDb()) {
       .set({ outcome, finishedAt })
       .where(eq(predictions.id, id));
   }
-};
+}
 
 export async function runSeed({ force = false } = {}) {
   const db = getDb();
@@ -292,4 +292,4 @@ export async function runSeed({ force = false } = {}) {
   await seedTopics(db);
   await seedPredictions(db);
   console.log('Database seeded successfully.');
-};
+}

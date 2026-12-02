@@ -18,7 +18,7 @@ export function expectForeignKeysEnabled(db: AppDb): void {
   if (enabled !== 1) {
     throw new Error(`expected foreign_keys=1, but got ${enabled}`);
   }
-};
+}
 
 /** List user tables after migration (ignores drizzle migration table) */
 export function listUserTables(db: AppDb): string[] {
@@ -29,4 +29,4 @@ export function listUserTables(db: AppDb): string[] {
   )
     .all() as { name: string }[];
   return rows.map(r => r.name);
-};
+}

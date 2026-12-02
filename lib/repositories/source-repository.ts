@@ -15,7 +15,7 @@ export async function findSourceByDisplayNameOrSlug(name: string) {
       eq(sources.displayName, trimmed),
     ),
   });
-};
+}
 
 /** Get existing source or insert a new allowlist row. */
 export async function findOrCreateSource(displayName: string) {
@@ -25,4 +25,4 @@ export async function findOrCreateSource(displayName: string) {
   const insert = toSourceInsert(displayName);
   await getDb().insert(sources).values(insert);
   return insert;
-};
+}

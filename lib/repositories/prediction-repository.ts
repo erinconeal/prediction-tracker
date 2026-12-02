@@ -26,7 +26,7 @@ export async function loadPredictionById(id: string): Promise<Prediction | null>
   const topicIds = await loadTopicIdsForPrediction(id);
 
   return toPrediction(hit.prediction, hit.source, topicIds);
-};
+}
 
 async function loadTopicIdsForPrediction(predictionId: string): Promise<string[]> {
   const links = await getDb()
@@ -62,7 +62,7 @@ export async function loadAllPredictions(): Promise<Prediction[]> {
     source,
     topicIdsByPrediction.get(prediction.id) ?? [],
   ));
-};
+}
 
 export async function insertPrediction(input: CreatePredictionInput): Promise<Prediction> {
   const source = await findOrCreateSource(input.source);
@@ -83,7 +83,7 @@ export async function insertPrediction(input: CreatePredictionInput): Promise<Pr
   });
 
   return toPrediction(row, source, topicIds);
-};
+}
 
 export async function patchPredictionOutcome(
   id: string,
@@ -119,4 +119,4 @@ export async function patchPredictionOutcome(
     ok: true as const,
     prediction: { ...existing, outcome, finished_at: finishedAt, resolutionUrl: storedResolutionUrl },
   };
-};
+}

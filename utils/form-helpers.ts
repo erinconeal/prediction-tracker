@@ -11,7 +11,7 @@ export function readStringList(formData: FormData, name: string): string[] {
         .filter((value): value is string => typeof value === 'string' && value.length > 0),
     ),
   ];
-};
+}
 
 export function isHttpOrHttpsUrl(url: string): boolean {
   try {

@@ -24,7 +24,7 @@ function openSqlite(url: string): Database.Database {
 /** Explicit factory -- tests, seeds, scripts, :memory: */
 export function createDb(url: string = process.env.DATABASE_URL ?? DEFAULT_DATABASE_URL): AppDb {
   return drizzle(openSqlite(url), { schema });
-};
+}
 
 function getSqlite(): Database.Database {
   if (!globalForDb.__predictionTrackerSqlite) {
