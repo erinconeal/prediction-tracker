@@ -5,7 +5,6 @@ import { useRef, useState } from 'react';
 import { judgePredictionOutcome } from '@/lib/prediction-outcome';
 import type { Prediction, TerminalOutcome } from '@/types/prediction';
 import { isHttpOrHttpsUrl } from '@/utils/form-helpers';
-import { formatIsoDate } from '@/utils/format-date';
 
 import { FieldError } from './FieldError';
 import { staffFieldClassName } from './staff-field-class';
@@ -82,6 +81,18 @@ export function StaffResolveForm({ onResolved, update, refetch, updateLoading, r
     if (!(input instanceof HTMLInputElement)) return null;
     const value = input.value.trim();
     return value || null;
+  };
+
+  const formatTargetDate = (targetDate: string) => {
+    const day = targetDate.slice(0, 10);
+    return new Date(`${day}T00:00:00.000Z`).toLocaleDateString('en-US',
+      {
+        timeZone: 'UTC',
+        year: 'numeric',
+        month: 'short',
+        day: 'numeric',
+      },
+    );
   };
 
   return (
@@ -175,8 +186,8 @@ export function StaffResolveForm({ onResolved, update, refetch, updateLoading, r
               <div>{prediction.text}</div>
               {prediction.target_date
                 ? (
-                    <time dateTime={prediction.target_date}>
-                      {formatIsoDate(prediction.target_date)}
+                    <time dateTime={prediction.target_date} className="font-mono tabular-nums">
+                      {formatTargetDate(prediction.target_date)}
                     </time>
                   )
                 : null}

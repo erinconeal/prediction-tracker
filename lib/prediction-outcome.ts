@@ -34,13 +34,13 @@ export function isScoredOutcome(outcome: Outcome): boolean {
 
 /**
  * Whether a requested outcome is allowed for this row at `now`.
- * A date-only deadline is a UTC calendar day and stays open through that day.
- * Scoring opens at the next UTC midnight.
+ * A date-only deadline is a calendar day in America/New_York and stays open through that day.
+ * Scoring opens at the next midnight in that zone, 05:00Z in EST and 04:00Z in EDT.
  * A blank or unparseable deadline is `missing_deadline`, not an open window.
  *
  * still_open
- *   deadline UTC day ended + http(s) URL -> correct | incorrect
- *   deadline UTC day ended               -> unresolved
+ *   deadline America/New_York day ended + http(s) URL -> correct | incorrect
+ *   deadline America/New_York day ended               -> unresolved
  *   any time, no URL required            -> invalid
  * correct | incorrect | unresolved
  *   requested invalid                    -> allowed
@@ -67,7 +67,7 @@ export function judgePredictionOutcome(input: JudgePredictionInput): { reason: J
     return { reason: 'missing_deadline' };
   }
 
-  if (!deadlineUtcDayHasEnded(deadline, now)) {
+  if (!newYorkDayHasEnded(deadline, now)) {
     return { reason: 'deadline_not_passed' };
   }
 
@@ -88,12 +88,64 @@ function parseDeadlineInstant(targetDate: string | null): Date | null {
   return target;
 }
 
-/** True once `now` is at or after the UTC midnight that follows the deadline's UTC day. */
-function deadlineUtcDayHasEnded(target: Date, now: Date): boolean {
-  const opensAt = Date.UTC(
+/**
+ * True once `now` is at or after the America/New_York midnight that follows
+ * `target`'s UTC calendar date. That date is the stored YYYY-MM-DD prefix,
+ * not the New York local date of the instant.
+ */
+function newYorkDayHasEnded(target: Date, now: Date): boolean {
+  const calendarDateAfterDeadline = new Date(Date.UTC(
     target.getUTCFullYear(),
     target.getUTCMonth(),
     target.getUTCDate() + 1,
+  ));
+
+  const opensAt = newYorkMidnightUtc(
+    calendarDateAfterDeadline.getUTCFullYear(),
+    calendarDateAfterDeadline.getUTCMonth() + 1,
+    calendarDateAfterDeadline.getUTCDate(),
   );
+
   return now.getTime() >= opensAt;
+}
+
+/**
+ * UTC timestamp of midnight in America/New_York on this calendar date.
+ * `month` is 1-based. The instant is 05:00Z during EST and 04:00Z during EDT.
+ */
+function newYorkMidnightUtc(year: number, month: number, day: number): number {
+  // 05:30Z is after New York midnight and before the 2:00 local transition, so the offset is the one at midnight. A noon probe would read the other offset on a transition day.
+  const probe = new Date(Date.UTC(year, month - 1, day, 5, 30));
+  return Date.UTC(year, month - 1, day) - newYorkOffsetMs(probe);
+}
+
+/**
+ * America/New_York's offset from UTC in milliseconds at a given instant.
+ * The value is negative: −5 hours in EST and −4 hours in EDT.
+ */
+function newYorkOffsetMs(instant: Date): number {
+  const parts = new Intl.DateTimeFormat('en-US', {
+    timeZone: 'America/New_York',
+    hourCycle: 'h23',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+  }).formatToParts(instant);
+
+  const pick = (type: Intl.DateTimeFormatPartTypes) => Number(parts.find(part => part.type === type)?.value);
+
+  // turns a New York wall-clock reading back into a UTC timestamp.
+  const wallAsUtc = Date.UTC(
+    pick('year'),
+    pick('month') - 1,
+    pick('day'),
+    pick('hour'),
+    pick('minute'),
+    pick('second'),
+  );
+
+  return wallAsUtc - instant.getTime();
 }

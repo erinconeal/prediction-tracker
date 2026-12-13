@@ -15,6 +15,7 @@ export function formatMonthYear(iso: string): string {
   return d.toLocaleDateString(undefined, {
     month: 'short',
     year: 'numeric',
+    timeZone: 'UTC',
   });
 }
 

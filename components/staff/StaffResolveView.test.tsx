@@ -53,6 +53,7 @@ describe('StaffResolveView', () => {
     render(<StaffResolveView />);
 
     const waiting = screen.getByRole('region', { name: 'Waiting' });
+    expect(within(waiting).getByText('Dec 31, 2099')).toBeVisible();
     fireEvent.click(within(waiting).getByRole('button', { name: 'Mark invalid' }));
 
     await waitFor(() => {

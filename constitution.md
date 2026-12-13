@@ -134,7 +134,7 @@ If no authoritative source exists → prediction is **invalid**
 Predictions are resolved **only after the resolution deadline passes**.
 
 v1 scores `correct`, `incorrect`, and `unresolved` only after the deadline day has ended. There is no early-resolution exception in v1.
-A date-only deadline is a UTC calendar day, and that day is still open. Scoring starts at the next UTC midnight. A deadline of 2026-12-31 stays open until 2027-01-01T00:00:00.000Z, which is 7:00pm Eastern on the 31st.
+A date-only deadline is a calendar day in America/New_York, including daylight time, and that day is still open. Scoring starts at the next midnight in that zone. A deadline of 2026-12-31 stays open at 2027-01-01T00:00:00.000Z and scoring starts at 2027-01-01T05:00:00.000Z (midnight EST). A summer deadline uses EDT: 2026-07-15 stays open at 2026-07-16T00:00:00.000Z and scoring starts at 2026-07-16T04:00:00.000Z (midnight EDT).
 A row with no deadline can only be marked `invalid`. `invalid` can still be applied before the deadline. That is the bad-capture path, not an early score.
 
 Examples:

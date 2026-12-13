@@ -56,7 +56,7 @@ describe('isScoredOutcome', () => {
 describe('judgePredictionOutcome', () => {
   const deadline = '2026-12-31T00:00:00.000Z';
   const duringDeadlineDay = new Date('2026-12-31T23:00:00.000Z');
-  const afterDeadlineDay = new Date('2027-01-01T00:00:00.000Z');
+  const afterDeadlineDay = new Date('2027-01-01T05:00:00.000Z');
   const resolutionUrl = 'https://example.com/result';
 
   test('given a deadline day that has not ended, should return deadline_not_passed even with a URL', () => {
@@ -69,7 +69,69 @@ describe('judgePredictionOutcome', () => {
     }).reason).toBe('deadline_not_passed');
   });
 
-  test('given the next UTC midnight and an https URL, should allow correct', () => {
+  // EST is winter, 5 hours behind UTC
+  test('given UTC midnight after an EST deadline, should return deadline_not_passed', () => {
+    expect(judgePredictionOutcome({
+      currentOutcome: 'still_open',
+      requestedOutcome: 'correct',
+      targetDate: deadline,
+      resolutionUrl,
+      now: new Date('2027-01-01T00:00:00.000Z'),
+    }).reason).toBe('deadline_not_passed');
+  });
+
+  test('given one millisecond before the next America/New_York midnight, should return deadline_not_passed', () => {
+    expect(judgePredictionOutcome({
+      currentOutcome: 'still_open',
+      requestedOutcome: 'correct',
+      targetDate: deadline,
+      resolutionUrl,
+      now: new Date('2027-01-01T04:59:59.999Z'),
+    }).reason).toBe('deadline_not_passed');
+  });
+
+  test('given 04:00Z on the spring-forward morning, should return deadline_not_passed', () => {
+    expect(judgePredictionOutcome({
+      currentOutcome: 'still_open',
+      requestedOutcome: 'correct',
+      targetDate: '2026-03-07T00:00:00.000Z',
+      resolutionUrl,
+      now: new Date('2026-03-08T04:00:00.000Z'),
+    }).reason).toBe('deadline_not_passed');
+  });
+
+  test('given 04:00Z on the fall-back morning, should allow correct', () => {
+    expect(judgePredictionOutcome({
+      currentOutcome: 'still_open',
+      requestedOutcome: 'correct',
+      targetDate: '2026-10-31T00:00:00.000Z',
+      resolutionUrl,
+      now: new Date('2026-11-01T04:00:00.000Z'),
+    }).reason).toBe('allowed');
+  });
+
+  // EDT is summer, 4 hours behind UTC
+  test('given UTC midnight after an EDT deadline, should return deadline_not_passed', () => {
+    expect(judgePredictionOutcome({
+      currentOutcome: 'still_open',
+      requestedOutcome: 'correct',
+      targetDate: '2026-07-15T00:00:00.000Z',
+      resolutionUrl,
+      now: new Date('2026-07-16T00:00:00.000Z'),
+    }).reason).toBe('deadline_not_passed');
+  });
+
+  test('given the next America/New_York midnight after an EDT deadline, should allow correct', () => {
+    expect(judgePredictionOutcome({
+      currentOutcome: 'still_open',
+      requestedOutcome: 'correct',
+      targetDate: '2026-07-15T00:00:00.000Z',
+      resolutionUrl,
+      now: new Date('2026-07-16T04:00:00.000Z'), // midnight in EDT
+    }).reason).toBe('allowed');
+  });
+
+  test('given the next America/New_York midnight and an https URL, should allow correct', () => {
     expect(judgePredictionOutcome({
       currentOutcome: 'still_open',
       requestedOutcome: 'correct',

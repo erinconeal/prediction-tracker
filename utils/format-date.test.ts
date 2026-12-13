@@ -12,6 +12,15 @@ describe('formatMonthYear', () => {
   test('given invalid string, should echo input', () => {
     expect(formatMonthYear('not-a-date')).toBe('not-a-date');
   });
+
+  test('given UTC midnight on the first of a month, should keep that month', () => {
+    expect(formatMonthYear('2026-07-01T00:00:00.000Z')).toBe(
+      new Date('2026-07-01T12:00:00.000Z').toLocaleDateString(undefined, {
+        month: 'short',
+        year: 'numeric',
+      }),
+    );
+  });
 });
 
 describe('formatFinishedRelativeTime', () => {
